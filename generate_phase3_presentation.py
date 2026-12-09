@@ -282,10 +282,9 @@ def create_phase3_deck():
     add_bullet(tf7_r, "• Dataset Description:", "WLASL v0.3 Benchmark (2,000 words, 21,083 video clips across 119 signers).", level=0, pt_size=14, space_after=4)
     add_bullet(tf7_r, "• Data Partitions:", "70% Train (1,426 clips), 15% Validation (296 clips), 15% Test (316 clips) for WLASL-100.", level=0, pt_size=14, space_after=4)
     add_bullet(tf7_r, "• 225-Point Holistic Vector:", "", level=0, pt_size=14, space_after=2)
-    add_bullet(tf7_r, "  - Upper Pose Skeleton:", "25 keypoints × 3 = 75 dims (lower body discarded)", level=1, pt_size=12, space_after=1)
+    add_bullet(tf7_r, "  - Body Pose Skeleton:", "33 landmarks × 3 = 99 dims (nose, eyes, shoulders, arms)", level=1, pt_size=12, space_after=1)
     add_bullet(tf7_r, "  - Left Hand Articulation:", "21 joints × 3 = 63 dims", level=1, pt_size=12, space_after=1)
-    add_bullet(tf7_r, "  - Right Hand Articulation:", "21 joints × 3 = 63 dims", level=1, pt_size=12, space_after=1)
-    add_bullet(tf7_r, "  - Lip Contours:", "8 keypoints × 3 = 24 dims", level=1, pt_size=12, space_after=4)
+    add_bullet(tf7_r, "  - Right Hand Articulation:", "21 joints × 3 = 63 dims (Total: 75 pts = 225 dims)", level=1, pt_size=12, space_after=4)
     add_bullet(tf7_r, "• Invariant Normalization Steps:", "", level=0, pt_size=14, space_after=2)
     add_bullet(tf7_r, "  1. Origin Centering:", "x' = x - x_nose (anchored to nose landmark)", level=1, pt_size=12, space_after=1)
     add_bullet(tf7_r, "  2. Shoulder Scaling:", "p'' = x' / (||p_R - p_L|| + ε) (scale invariant)", level=1, pt_size=12, space_after=1)
@@ -297,10 +296,10 @@ def create_phase3_deck():
     s8, tf8 = add_slide_with_title("Methodology")
     add_bullet(tf8, "• Algorithms Implemented:", "", level=0, pt_size=16, space_after=3)
     add_bullet(tf8, "  1. Spatial-Temporal Deep Transformer (65% Weight):",
-               "Multi-Head Self-Attention (4 heads, d_k=32), learnable 1D positional encoding, Layer Normalization, Feed-Forward Dense blocks with GELU activation, Dropout (0.3).",
+               "Conv1D(128, k=3) temporal projection + 2 Transformer blocks with Multi-Head Self-Attention (4 heads, d_k=128), Layer Normalization, ReLU Feed-Forward Dense blocks, Dropout (0.4/0.5).",
                level=1, pt_size=14, space_after=4)
     add_bullet(tf8, "  2. Optimized Bidirectional LSTM (35% Weight):",
-               "2 stacked BiLSTM layers with 128 units each (256 per layer), Batch Normalization, recurrent dropout (0.4), and L2 regularized dense projection.",
+               "Masking layer + 2 stacked BiLSTM layers (128 units/dir, then 256 units/dir), Dropout (0.5), and Dense (128, ReLU) projection.",
                level=1, pt_size=14, space_after=4)
     add_bullet(tf8, "  3. Weighted Softmax Probability Fusion:",
                "P_ensemble = 0.65 · P_Transformer + 0.35 · P_BiLSTM.",
@@ -343,9 +342,9 @@ def create_phase3_deck():
     headers9 = ["Model Architecture", "Top-1 Acc.", "Top-5 Acc.", "Precision", "Recall", "Macro F1", "CPU Latency", "Params"]
     widths9 = [Inches(2.2), Inches(1.0), Inches(1.0), Inches(0.9), Inches(0.9), Inches(1.0), Inches(1.2), Inches(1.0)]
     data9 = [
-        ["Spatial-Temporal Transformer", "33.22%", "65.82%", "0.328", "0.332", "0.321", "46.2 ms", "312K"],
-        ["Optimized Bidirectional LSTM", "31.01%", "62.97%", "0.305", "0.310", "0.301", "38.1 ms", "586K"],
-        ["Proposed Dual Ensemble (OmniSign 3D)", "34.88%", "67.83%", "0.345", "0.349", "0.341", "78.4 ms", "898K"],
+        ["Spatial-Temporal Transformer", "33.22%", "65.82%", "0.328", "0.332", "0.321", "46.2 ms", "776K"],
+        ["Optimized Bidirectional LSTM", "31.01%", "62.97%", "0.305", "0.310", "0.301", "38.1 ms", "1.49M"],
+        ["Proposed Dual Ensemble (OmniSign 3D)", "34.88%", "67.83%", "0.345", "0.349", "0.341", "78.4 ms", "2.27M"],
         ["I3D ConvNet Baseline (Li et al.)", "32.48%", "57.34%", "—", "—", "—", "265.0 ms", "25.4M"],
         ["TGCN Graph Net Baseline (Li et al.)", "22.38%", "45.88%", "—", "—", "—", "110.0 ms", "1.8M"]
     ]
@@ -371,7 +370,7 @@ def create_phase3_deck():
     add_bullet(tf10, "  - Top-1 Recognition Accuracy:", "34.88% (highest among all tested models)", level=1, pt_size=14, space_after=2)
     add_bullet(tf10, "  - Top-5 Recognition Accuracy:", "67.83% (provides highly usable candidate selections in UI)", level=1, pt_size=14, space_after=2)
     add_bullet(tf10, "  - Inference Latency:", "78.4 ms sustained on standard CPU (zero GPU requirement)", level=1, pt_size=14, space_after=2)
-    add_bullet(tf10, "  - Model Parameter Footprint:", "898,000 parameters (28x smaller than standard I3D 25.4M parameters)", level=1, pt_size=14, space_after=6)
+    add_bullet(tf10, "  - Model Parameter Footprint:", "2.27M total parameters (~11x smaller than standard I3D's 25.4M parameters)", level=1, pt_size=14, space_after=6)
 
     add_bullet(tf10, "• Technical Justification for Selection:", "", level=0, pt_size=16, space_after=2)
     add_bullet(tf10, "  1. Complementary Inductive Biases:", "Transformer captures long-range non-adjacent frame dependencies (initial prep vs terminal touch); BiLSTM enforces local continuous temporal smoothness.", level=1, pt_size=14, space_after=3)
@@ -435,7 +434,7 @@ def create_phase3_deck():
     # =========================================================================
     s13, tf13 = add_slide_with_title("Contribution")
     add_bullet(tf13, "• What is New in Your Work:", "", level=0, pt_size=16, space_after=3)
-    add_bullet(tf13, "  1. 99.8% Data Volume Reduction:", "Replaced 1080p raw video processing with a 225-point normalized holistic vector (Pose, Hands, Lips) running in real time on standard consumer CPUs.", level=1, pt_size=14, space_after=3)
+    add_bullet(tf13, "  1. 99.8% Data Volume Reduction:", "Replaced 1080p raw video processing with a 225-point normalized holistic vector (Pose + Both Hands) running in real time on standard consumer CPUs.", level=1, pt_size=14, space_after=3)
     add_bullet(tf13, "  2. Complementary Dual Ensemble:", "Combined the global self-attention of Transformers (65%) with the sequential inductive bias of BiLSTMs (35%) for open-vocabulary ASL.", level=1, pt_size=14, space_after=3)
     add_bullet(tf13, "  3. 8-Frame Hermite Kinematic Blending:", "Engineered a cubic ease-in-out transition spline algorithm that completely removes robotic popping between concatenated sign animations.", level=1, pt_size=14, space_after=3)
     add_bullet(tf13, "  4. Complete 2,000 WLASL Sign Library:", "Generated lightweight JSON 3D trajectories covering 100% of the WLASL-2000 vocabulary.", level=1, pt_size=14, space_after=6)
@@ -453,7 +452,7 @@ def create_phase3_deck():
         ("Challenge 1: Overfitting on High-Variance Data:", "Small per-class sample size and cross-signer variance caused initial validation divergence.",
          "Solution:", "Introduced Layer Normalization, recurrent dropout (0.4), Spatial Dropout (0.3), and L2 weight decay regularization."),
         ("Challenge 2: Minimal-Pair Spatial Ambiguity:", "Signs sharing handshapes but differing in subtle chin vs forehead touch locations were frequently confused.",
-         "Solution:", "Added 24 lip contour landmarks and applied nose-centered anchor translation to retain absolute facial touch coordinates."),
+         "Solution:", "Applied nose-centered anchor translation (landmark 0) and shoulder-width Euclidean scaling to retain invariant relative hand-to-face positions."),
         ("Challenge 3: Variable Video Speeds & Frame Drops:", "Raw user video clips varied from 15 to 90 frames with unstable browser frame rates.",
          "Solution:", "Implemented linear temporal resampling to standardize all feature sequences into a uniform tensor window of T = 60 frames."),
         ("Challenge 4: Avatar Joint Popping & Kinematic Jerk:", "Concatenating isolated sign trajectory clips created discontinuous robotic jumps in Three.js.",
@@ -533,7 +532,7 @@ def create_phase3_deck():
     s18, tf18 = add_slide_with_title("Conclusion")
     add_bullet(tf18, "• Summary of Work:", "", level=0, pt_size=16, space_after=3)
     add_bullet(tf18, "  - Bidirectional Translation Studio:", "Designed, built, and evaluated OmniSign 3D, uniting real-time computer vision recognition with expressive 3D character synthesis.", level=1, pt_size=14, space_after=3)
-    add_bullet(tf18, "  - 225-Point Holistic Pipeline:", "Extracted pose, hand, and lip coordinates, applying origin translation and shoulder scale normalization to eliminate background variance.", level=1, pt_size=14, space_after=3)
+    add_bullet(tf18, "  - 225-Point Holistic Pipeline:", "Extracted pose and bilateral hand coordinates, applying origin translation and shoulder scale normalization to eliminate background variance.", level=1, pt_size=14, space_after=3)
     add_bullet(tf18, "  - High-Efficiency Neural Ensemble:", "Paired a 4-head Spatial-Temporal Transformer (65%) with an optimized BiLSTM (35%) to achieve 34.88% Top-1 and 67.83% Top-5 accuracy.", level=1, pt_size=14, space_after=3)
     add_bullet(tf18, "  - Kinematic Motion Synthesis:", "Mapped all 2,000 WLASL signs into fluid Three.js animations with 8-frame Hermite cubic ease-in-out transition blending.", level=1, pt_size=14, space_after=6)
 

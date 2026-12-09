@@ -8,28 +8,20 @@
 [![WLASL Dataset](https://img.shields.io/badge/Dataset-WLASL--2000-green)](https://dxli94.github.io/WLASL/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**OmniSign 3D** is a production-grade, full-stack bidirectional American Sign Language (ASL) translation and motion synthesis studio. Built to bridge communication barriers between deaf and hearing individuals, OmniSign 3D provides real-time **Sign-to-Text/Speech** computer vision recognition via a deep neural ensemble and **Text-to-Sign** 3D kinematic motion synthesis using an expressive cartoon character ("Leo") with full 10-finger joint articulation.
+**OmniSign 3D** is a full-stack, bidirectional American Sign Language (ASL) translation and 3D motion synthesis studio built to bridge real-time communication between deaf and hearing communities. It combines **Sign-to-Text/Speech** gesture recognition via a lightweight neural ensemble with **Text-to-Sign** 3D kinematic animation on an expressive Three.js cartoon avatar (**"Leo"**) covering all **2,000 WLASL signs**.
+
+<p align="center">
+  <img src="paper_assets/fig1_system_workflow.png" alt="OmniSign 3D End-to-End System Architecture" width="100%" />
+</p>
 
 ---
 
 ## 📑 Table of Contents
 - [Executive Overview](#-executive-overview)
-- [System Architecture](#-system-architecture)
 - [Core Capabilities & Features](#-core-capabilities--features)
-  - [1. Real-Time Vision & Gesture Recognition (Sign → Text)](#1-real-time-vision--gesture-recognition-sign--text)
-  - [2. Full ASL Video File Transcriber](#2-full-asl-video-file-transcriber)
-  - [3. Bidirectional Sentence Synthesis (Text → 3D Sign)](#3-bidirectional-sentence-synthesis-text--3d-sign)
-  - [4. Expressive 3D Cartoon Avatars & Shaders](#4-expressive-3d-cartoon-avatars--shaders)
-  - [5. Complete 2,000 WLASL Sign Library](#5-complete-2000-wlasl-sign-library)
-  - [6. Studio Controls & Export Suite](#6-studio-controls--export-suite)
 - [Machine Learning & Computer Vision Pipeline](#-machine-learning--computer-vision-pipeline)
-  - [225-Point Holistic Feature Vector](#225-point-holistic-feature-vector)
-  - [Spatial & Scale Invariant Normalization](#spatial--scale-invariant-normalization)
-  - [Deep Spatial-Temporal Transformer Model (65%)](#deep-spatial-temporal-transformer-model-65)
-  - [Optimized Bidirectional LSTM Model (35%)](#optimized-bidirectional-lstm-model-35)
-  - [Softmax Ensemble Fusion](#softmax-ensemble-fusion)
 - [Dataset Specifications & Benchmarks](#-dataset-specifications--benchmarks)
-- [Academic Phase-2 Presentation](#-academic-phase-2-presentation)
+- [Research Paper, Presentations & Documentation](#-research-paper-presentations--documentation)
 - [Project Directory Structure](#-project-directory-structure)
 - [REST API Reference](#-rest-api-reference)
 - [Quick Start & Installation Guide](#-quick-start--installation-guide)
@@ -41,453 +33,242 @@
 
 ## 🌟 Executive Overview
 
-American Sign Language (ASL) is a rich, natural visual language with distinct grammar, spatial relationships, and rapid manual and non-manual markers. Most existing solutions are one-directional, limited to small static alphabets, or rely on robotic and unnatural avatars.
+American Sign Language (ASL) is a visual-gestural language with distinct syntax and spatial kinematics. Many existing ML systems operate in only one direction, remain limited to static fingerspelling alphabets, or depend on heavy 3D Convolutional Neural Networks (such as I3D) that require dedicated GPUs.
 
-**OmniSign 3D** solves these challenges by combining:
-1. **Bidirectional Communication**: Continuous real-time recognition from camera or video into grammatically formulated English text and speech, alongside instant compilation of typed sentences into fluid 3D sign trajectories.
-2. **Deep Neural Ensemble**: A dual-backbone architecture pairing a 4-head Spatial-Temporal Self-Attention Transformer with a 2-layer Bidirectional LSTM over 225 normalized holistic landmark coordinates.
-3. **High-Fidelity 3D Kinematics**: An interactive Three.js cartoon avatar ("Leo") featuring 21 articulated finger joints per hand, procedural Pixar-style eyes with periodic blinking, breathing idle motions, dynamic motion trails, and 8-frame Hermite ease-in-out transition blending between consecutive signs.
-4. **Full WLASL Coverage**: All 2,000 signs from the World-Level American Sign Language (WLASL) dataset converted into optimized, lightweight JSON kinematic trajectories for instant web playback.
-
----
-
-## 🏗️ System Architecture
-
-```mermaid
-flowchart TD
-    subgraph Client["🖥️ Frontend Studio (index.html • Three.js • MediaPipe Web)"]
-        Cam["Live Webcam / Uploaded Video"]
-        MP["MediaPipe Holistic (Client-Side)\nExtracts 33 Pose + 42 Hands + 8 Lip Keypoints"]
-        UI["Studio Interface\n• Word Ribbon Timeline\n• Scrubber & Playback Controls\n• Outfit Customizer\n• Live Tape & Assembled Sentence"]
-        Three["Three.js 3D WebGL Canvas\n• 'Leo' Cartoon Avatar\n• 21 Articulated Finger Joints\n• Procedural Blinking & Breathing\n• Hermite Transition Blending"]
-        TTS["Web Speech API (TTS Audio)"]
-    end
-
-    subgraph Backend["⚙️ Flask REST Backend (app.py)"]
-        Pre["Feature Preprocessor\n• Nose-Centered Translation\n• Shoulder Euclidean Distance Scaling\n• Temporal Linear Interpolation (T=60)"]
-        
-        subgraph Ensemble["Dual Neural Ensemble"]
-            Trans["Spatial-Temporal Transformer (65%)\n• Multi-Head Self-Attention (4 Heads)\n• Positional Encoding\n• GELU Dense Blocks + LayerNorm"]
-            LSTM["Optimized BiLSTM (35%)\n• 2 Layers × 128 Units\n• Batch Normalization\n• Recurrent Dropout 0.4"]
-            Fuse["Weighted Softmax Fusion\nP = 0.65 · P_Trans + 0.35 · P_LSTM"]
-        end
-
-        NLP_Synth["Text-to-Sign Compiler\n• Lemmatization & Stop-Word Filtering\n• 100+ Synonym Mappings\n• 8-Frame Hermite Spline Blending"]
-        NLP_Gram["Sign-to-Sentence Formulator\n• Subject-Verb Agreement\n• Articles & Infinitives\n• Question Marker Detection"]
-        
-        DB[("Static Kinematic Library\n2,000 WLASL Signs (JSON)")]
-    end
-
-    Cam --> MP
-    MP -->|Raw Landmarks (60, 225)| Pre
-    Pre --> Trans & LSTM
-    Trans & LSTM --> Fuse
-    Fuse -->|Top-5 Predictions & Confidence| UI
-    UI --> NLP_Gram
-    NLP_Gram -->|Assembled Natural English| UI
-    UI --> TTS
-
-    UI -->|English Sentence Input| NLP_Synth
-    NLP_Synth <--> DB
-    NLP_Synth -->|Blended Trajectory Frames| Three
-```
+**OmniSign 3D** solves these challenges on standard CPU hardware through four pillars:
+1. **Bidirectional Translation**: Real-time webcam / uploaded video recognition into grammatically formulated English and spoken audio, paired with instant Text-to-3D Sign synthesis.
+2. **225-Dimensional Geometric Representation**: MediaPipe Holistic extracts **75 keypoints $\times 3$ coordinates** (33 pose landmarks + 21 left-hand joints + 21 right-hand joints), cutting input bandwidth by **99.8%** compared to raw 1080p video frames.
+3. **Dual Neural Ensemble**: Combines a **Spatial-Temporal Transformer** (65% weight, 776,420 parameters) and an **Optimized Bidirectional LSTM** (35% weight, 1,491,684 parameters) via weighted softmax fusion, achieving **34.88% Top-1** and **67.83% Top-5** accuracy on WLASL-100 at **~78.4 ms CPU latency**.
+4. **Expressive 3D Kinematic Synthesis**: Converts English sentences into fluid 3D motion using an **8-frame Hermite smoothstep ease-in-out** spline across **2,000 pre-computed WLASL sign trajectories** (`static_dataset/*.json`).
 
 ---
 
 ## ⚡ Core Capabilities & Features
 
-### 1. Real-Time Vision & Gesture Recognition (Sign → Text)
-- **Zero-Latency In-Browser Tracking**: Extracts 225 holistic landmarks per frame at 30+ FPS directly in the browser using MediaPipe Holistic WebAssembly/WebGL workers.
-- **Continuous Sliding Window Inference**: Buffers 60 consecutive frames, interpolates dropped frames, and queries the backend ensemble every 80ms.
-- **Top-5 Confidence Radar**: Real-time prediction banner shows the primary recognized sign along with probability bars for the top 5 candidates.
-- **Live Transcription Tape**: Displays recognized gesture tokens in real time. Each token includes an instant **Click-to-Replay** button to inspect Leo performing that sign.
-- **Natural English Sentence Formulator**: An automated NLP engine converts raw sign tokens into grammatically sound English:
-  - Applies **Subject-Verb Agreement** (*"the student drinks water"*).
-  - Inserts **Indefinite and Definite Articles** (*"an apple"*, *"a book"*).
-  - Injects **Infinitives and Auxiliaries** (*"wants to play"*, *"need to go"*).
-  - Formats **Questions** with proper punctuation (*"who wants to eat pizza?"*).
-- **Audio Accessibility (TTS)**: Built-in Web Speech API synthesizes natural-sounding speech from recognized sentences with one-click playback.
+### 1. Real-Time Vision Recognition (Sign → Text & Speech)
+- **In-Browser Landmark Extraction**: Runs MediaPipe Holistic at 30+ FPS directly in the browser and streams 60-frame sliding windows (`[60, 225]`) to `/api/predict`.
+- **Top-5 Confidence HUD**: Displays the top recognized gloss and runner-up probability bars in real time.
+- **Live Transcription Tape**: High-confidence signs (`>= 65%` sustained across 3 consecutive predictions) append automatically as interactive chips—click any chip to replay that sign in 3D.
+- **English Sentence Formulator (`/api/assemble-sentence`)**: Converts raw ASL gloss sequences into natural English with subject-verb agreement, infinitives (`want to ...`), gerunds (`enjoy ...ing`), indefinite articles (`a`/`an`), greetings, and question punctuation (`?`).
+- **Voice Output**: Built-in Web Speech API Text-to-Speech (TTS) with optional Auto-Speak toggle.
 
-### 2. Full ASL Video File Transcriber
-- **Batch Video Processing**: Upload pre-recorded ASL video clips (`.mp4`, `.webm`, `.avi`, `.mov`) directly through the studio interface or via REST API.
-- **Sliding Window Segment Detection**: Uses a 60-frame window with a 30-frame stride across the video stream to identify sign intervals, timecodes, and confidence scores.
-- **Automated Summary**: Generates both an itemized sequence of time-coded sign tokens and an assembled natural English sentence, complete with an instant 3D replay preview.
+### 2. Batch ASL Video File Transcriber (`/api/transcribe-video`)
+- Drag-and-drop or upload `.mp4`, `.webm`, `.avi`, or `.mov` clips directly in the UI.
+- Uses a 60-frame sliding window with a 30-frame stride on the Flask backend to extract time-stamped sign segments (`start_sec`, `end_sec`, `confidence`) and assemble a complete English sentence.
 
 ### 3. Bidirectional Sentence Synthesis (Text → 3D Sign)
-- **Full Sentence Input**: Type or paste any phrase (e.g., *"Hello my friend! Do you want to drink water?"*).
-- **Intelligent NLP Normalizer**:
-  - Automatically handles verb inflections, plurals, and tenses (*"running"* $\rightarrow$ `run`, *"cats"* $\rightarrow$ `cat`).
-  - Maps over 100 colloquial synonyms to standard WLASL glosses (*"laptop"* $\rightarrow$ `computer`, *"mom"* $\rightarrow$ `mother`, *"dad"* $\rightarrow$ `father`, *"beverage"* $\rightarrow$ `drink`).
-  - Removes non-semantic English stop words (`the`, `is`, `a`, `an`, `to`) while preserving semantic gloss sequence.
-- **8-Frame Hermite Kinematic Blending**: Generates smooth cubic Hermite ease-in-out transition frames between consecutive signs, eliminating robotic jumps or unnatural snaps.
-- **Interactive Word Ribbon**: A timeline ribbon above the 3D scrubber displays each word pill. The active word illuminates in glowing cyan (`Word 2 of 4: MOTHER`) and allows jumping directly to any word in the sentence.
+- **NLP Normalizer & Gloss Compiler**: Cleans punctuation, maps 100+ synonyms and inflections (e.g., `mom` → `mother`, `laptop` → `computer`, `eating` → `eat`), skips stop words (`the`, `is`, `to`, `a`), and deduplicates adjacent glosses.
+- **8-Frame Smoothstep Transition Blending**: Interpolates adjacent signs using cubic ease-in-out weighting $\alpha = 3t^2 - 2t^3$ for jerk-free joint motion.
+- **Interactive Word Ribbon Timeline**: Highlights each active gloss badge during playback and lets users jump directly to any word in the sentence.
 
-### 4. Expressive 3D Cartoon Avatars & Shaders
-- **Cartoon Character "Leo"**:
-  - Friendly, stylized Pixar/anime aesthetic designed for clarity and approachable communication.
-  - Specular eye highlights with procedural eyelid blinks occurring randomly every ~3.8 seconds.
-  - Idle breathing sway that keeps the avatar alive between signing actions.
-  - Crisp cartoon white gloves featuring **21 articulated joints and 23 bone segments per hand** for anatomically precise finger spelling and hand configurations.
-- **Multiple Avatars**: Switch on-the-fly between:
-  - 🧑‍🎨 **Cartoon Leo** (Custom procedural Three.js character).
-  - 🤖 **Cartoon Robo** (`avatar.glb` PBR model).
-  - 🦾 **Cyber Hologram** (Futuristic wireframe hologram shader).
-- **Real-Time Outfit Customizer**: Change Leo's hoodie color instantly (Violet, Sky Blue, Emerald, Rose, Amber) without reloading.
-- **Dynamic Motion Trails**: Glowing 3D ribbons follow Leo's fingertips, making hand trajectories and spatial arcs easy to follow and study.
-
-### 5. Complete 2,000 WLASL Sign Library
-- **100% WLASL-2000 Coverage**: All 2,000 vocabulary words from the complete WLASL benchmark are converted into lightweight, high-precision 3D kinematic trajectories stored in `static_dataset/*.json`.
-- **Searchable Vocabulary Modal**: Browse, search, and preview all 2,000 signs with categorization tags (Actions, Everyday Objects, Feelings, Family, Food, Time, School, etc.).
-
-### 6. Studio Controls & Export Suite
-- **Interactive Scrubber**: Frame-by-frame stepping (<kbd>&larr;</kbd>/<kbd>&rarr;</kbd>), variable playback speed (0.25x slow motion up to 2.0x), and looping mode.
-- **Camera Presets**: Instant camera angles (**Close-Up**, **Upper Body**, **Reset Orbit**).
-- **3D Media Export**:
-  - **PNG 3D Snapshot**: Export transparent or styled high-resolution frame captures.
-  - **WebM Canvas Video Recorder**: Record Leo's signing animation directly to a WebM video file.
+### 4. Multi-Avatar Three.js Studio & Export Suite
+- **Multiple Avatars**: Switch between **Cartoon Leo** (procedural character with Pixar-style blinking eyes, breathing idle sway, 21 articulated finger joints per hand, and glowing motion ribbons), **Cartoon Robo** (`avatar.glb`), and **Cyber Hologram**.
+- **Real-Time Customizer & Controls**: Instant hoodie color swatches, camera presets (Close-Up / Upper Body / Reset), 0.25x–2.0x playback speed, frame scrubber, PNG snapshot export, and WebM canvas video recording.
+- **2,000-Sign Searchable Vocabulary Modal**: Browse and play all 2,000 WLASL signs organized across categories.
 
 ---
 
 ## 🔬 Machine Learning & Computer Vision Pipeline
 
-```mermaid
-flowchart LR
-    A["Raw Frame (1920×1080)"] --> B["MediaPipe Holistic"]
-    B --> C["225-Point Raw Vector\n(Pose + Hands + Lips)"]
-    C --> D["Nose Translation Normalization\nx' = x - x_nose"]
-    D --> E["Shoulder Scale Normalization\nx'' = x' / ||p_R - p_L||"]
-    E --> F["Linear Temporal Resampling\n(T = 60 Frames)"]
-    F --> G["Ensemble Input Tensor\n(1, 60, 225)"]
-```
+<p align="center">
+  <img src="paper_assets/fig4_landmark_feature_map.png" alt="225-Dimensional Holistic Landmark Vector & Spatial Normalization" width="90%" />
+</p>
 
-### 225-Point Holistic Feature Vector
-Each video frame is mapped into a 225-dimensional coordinate vector by concatenating spatial keypoints across four anatomical landmarks:
-1. **Pose Skeleton (75 dimensions)**: 25 upper-body landmarks (nose, eyes, ears, shoulders, elbows, wrists, hips) $\times 3$ $(x, y, z)$. Lower-body landmarks (knees, ankles, feet) are discarded as they carry negligible ASL semantics.
-2. **Left Hand (63 dimensions)**: 21 articulated hand joints $\times 3$ $(x, y, z)$ capturing wrist, CMC, MCP, IP, and DIP knuckle coordinates.
-3. **Right Hand (63 dimensions)**: 21 articulated hand joints $\times 3$ $(x, y, z)$.
-4. **Lip Contours (24 dimensions)**: 8 critical outer and inner lip landmark coordinates $\times 3$ $(x, y, z)$ to capture non-manual mouth shapes and mouthing cues.
+### 225-Dimensional Feature Extraction & Normalization
+Each video frame captures **75 MediaPipe Holistic keypoints** in 3D Cartesian space $(x, y, z)$:
+- **Pose Skeleton**: `33 landmarks × 3 = 99 dimensions`
+- **Left Hand**: `21 joints × 3 = 63 dimensions`
+- **Right Hand**: `21 joints × 3 = 63 dimensions`
+- **Total Feature Vector**: `99 + 63 + 63 = 225 dimensions/frame` across $T = 60$ frames `(1, 60, 225)`.
 
-$$\text{Total Dimensions} = 75 + 63 + 63 + 24 = 225$$
+To achieve camera-distance and position invariance (`normalize_sequence` & `interpolate_sequence` in [`app.py`](app.py)):
+1. **Linear Temporal Interpolation**: Zero-filled dropped frames are linearly interpolated across time (`pandas.DataFrame.interpolate(method='linear', limit_direction='both')`).
+2. **Nose-Centered Translation**: All $(x, y, z)$ points are shifted relative to the nose landmark `(frame[0], frame[1], frame[2])`.
+3. **Shoulder-Width Scale Normalization**: Coordinates are divided by the Euclidean distance between left shoulder `(33, 34)` and right shoulder `(36, 37)`.
 
-### Spatial & Scale Invariant Normalization
-To ensure recognition is invariant to user distance from camera, height, and lateral positioning:
-1. **Centering**: All $(x, y, z)$ coordinates are translated relative to the nose anchor $(x_0, y_0, z_0)$:
-   $$x_i^{\text{centered}} = x_i - x_{\text{nose}}, \quad y_i^{\text{centered}} = y_i - y_{\text{nose}}, \quad z_i^{\text{centered}} = z_i - z_{\text{nose}}$$
-2. **Scale Invariance**: Coordinates are divided by the Euclidean distance between the left and right shoulder landmarks:
-   $$D_{\text{shoulder}} = \sqrt{(x_{\text{right}} - x_{\text{left}})^2 + (y_{\text{right}} - y_{\text{left}})^2 + (z_{\text{right}} - z_{\text{left}})^2}$$
-   $$p_i^{\text{norm}} = \frac{p_i^{\text{centered}}}{D_{\text{shoulder}} + \epsilon}$$
-3. **Temporal Resampling**: Every sequence is resampled via linear interpolation to a fixed temporal window of $T = 60$ frames, handling varying sign speeds and camera frame drops.
+### Dual Neural Ensemble Architecture
 
-### Deep Spatial-Temporal Transformer Model (65%)
-- **Architecture**:
-  - Input Projection Dense Layer ($225 \rightarrow 128$).
-  - Learnable 1D Positional Encoding added to preserve temporal sequence order.
-  - Multi-Head Self-Attention block with **4 attention heads** ($d_k = 32$) and scaled dot-product attention:
-    $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V$$
-  - Feed-Forward Dense Network with **GELU activation**, Layer Normalization, and Dropout (0.3).
-  - Global Average Pooling 1D followed by a 100-class Softmax classification head.
-- **Trained Weights**: `transformer_wlasl_100.h5`
+1. **Spatial-Temporal Transformer (`transformer_wlasl_100.h5` — 65% Weight, 776,420 Params)**
+   - Defined in [`train_model.py`](train_model.py).
+   - `Conv1D(filters=128, kernel_size=3, padding='same', activation='relu')` for local temporal positional encoding.
+   - **2 Stacked Transformer Encoder Blocks**: `LayerNormalization` → `MultiHeadAttention(num_heads=4, key_dim=128, dropout=0.4)` + residual `Add` → `LayerNormalization` → Feed-Forward (`Dense(256, relu)` → `Dropout(0.4)` → `Dense(128)`) + residual `Add`.
+   - `GlobalAveragePooling1D` → `Dropout(0.5)` → `Dense(128, relu)` → `Dropout(0.5)` → `Dense(100, softmax)`.
 
-### Optimized Bidirectional LSTM Model (35%)
-- **Architecture**:
-  - Two stacked Bidirectional LSTM layers with **128 hidden units** each, capturing both forward and backward temporal context across the 60 frames.
-  - Batch Normalization and Recurrent Dropout (0.4) for regularization.
-  - Dense layer (128 units, ReLU) with L2 weight decay ($1\text{e-}4$).
-  - 100-class Softmax classification head.
-- **Trained Weights**: `bilstm_wlasl_100_optimized.h5`
+2. **Optimized Bidirectional LSTM (`bilstm_wlasl_100_optimized.h5` — 35% Weight, 1,491,684 Params)**
+   - `Masking` input layer to ignore trailing zero-padded frames.
+   - Stacked bidirectional recurrent layers: `Bidirectional(LSTM(128, return_sequences=True))` → `Dropout(0.5)` → `Bidirectional(LSTM(256, return_sequences=False))` → `Dropout(0.5)`.
+   - `Dense(128, relu)` → `Dropout(0.5)` → `Dense(100, softmax)`.
 
-### Softmax Ensemble Fusion
-The final prediction vector $\hat{y}$ is computed as a weighted convex combination of the two independent probability distributions:
+3. **Weighted Softmax Ensemble Fusion**
+   $$\hat{y} = 0.65 \cdot P_{\text{Transformer}} + 0.35 \cdot P_{\text{BiLSTM}}$$
 
-$$\hat{y} = 0.65 \cdot P_{\text{Transformer}} + 0.35 \cdot P_{\text{BiLSTM}}$$
-
-This ensemble leverages the Transformer's global attention over long-range dependencies while benefiting from the BiLSTM's smooth sequential inductive bias, achieving superior robustness against noise.
+*(Also includes [`train_model_2000.py`](train_model_2000.py), a scaled 3-block / 8-head Transformer trainer for the full 2,000-class WLASL vocabulary.)*
 
 ---
 
 ## 📊 Dataset Specifications & Benchmarks
 
-OmniSign 3D is trained and benchmarked against the official **World-Level American Sign Language (WLASL v0.3)** dataset:
+Evaluated on the **WLASL v0.3** (Word-Level American Sign Language) benchmark:
 
-| Specification | WLASL-100 (Model Benchmark) | WLASL-2000 (3D Kinematic Studio) |
+| Specification | WLASL-100 (Inference Ensemble) | WLASL-2000 (3D Trajectory Library) |
 | :--- | :---: | :---: |
-| **Number of Classes** | 100 glosses | 2,000 glosses |
-| **Total Video Samples** | 2,038 raw video clips | 21,083 video clips |
-| **Training Split** | 1,426 samples (70%) | 14,758 samples (70%) |
-| **Validation Split** | 296 samples (15%) | 3,162 samples (15%) |
-| **Testing Split** | 316 samples (15%) | 3,163 samples (15%) |
-| **Feature Dimensions** | $(60, 225)$ | $(60, 225)$ |
-| **3D Kinematic Coverage** | 100% (100 signs) | 100% (2,000 signs) |
+| **Number of Classes** | 100 glosses (`classes.json`) | 2,000 glosses (`classes_2000.json`) |
+| **Video Dataset Size** | 2,038 clips | 21,083 clips (119 signers) |
+| **Train / Val / Test Split** | 1,426 / 296 / 316 (70/15/15%) | 14,758 / 3,162 / 3,163 (70/15/15%) |
+| **Input Tensor Shape** | `(60, 225)` | `(60, 225)` |
+| **Pre-Computed 3D Assets** | 100 / 100 signs ready | **2,000 / 2,000 signs** (`static_dataset/`) |
 
-### Recognition Performance Benchmark
+### Recognition Performance & Baselines
 
-| Model Architecture | Ensemble Weight | Top-1 Accuracy | Top-5 Accuracy | Average CPU Latency |
-| :--- | :---: | :---: | :---: | :---: |
-| **Deep Spatial-Temporal Transformer** | 65% | 33.22% | 65.82% | 46 ms |
-| **Optimized Bidirectional LSTM** | 35% | 31.01% | 62.97% | 38 ms |
-| **OmniSign 3D Dual Ensemble** | **100%** | **34.88%** | **67.83%** | **~80 ms** |
+| Model Architecture | Ensemble Weight | Parameters | Top-1 Acc. | Top-5 Acc. | Avg CPU Latency |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Spatial-Temporal Transformer** | 65% | 776K | 33.22% | 65.82% | 46.2 ms |
+| **Optimized Bidirectional LSTM** | 35% | 1.49M | 31.01% | 62.97% | 38.1 ms |
+| **OmniSign 3D Dual Ensemble** | **100%** | **2.27M** | **34.88%** | **67.83%** | **78.4 ms** |
+| I3D ConvNet Baseline (Li et al.) | — | 25.4M | 32.48% | 57.34% | 265.0 ms |
+| TGCN Graph Baseline (Li et al.) | — | 1.8M | 22.38% | 45.88% | 110.0 ms |
 
-*Note: In the challenging 100-class open-vocabulary WLASL benchmark with single-signer cross-validation, Top-5 accuracy of 67.83% provides real-time practical utility for continuous assisted communication.*
+<p align="center">
+  <img src="paper_assets/fig2_training_validation_curves.png" alt="Training and Validation Accuracy and Loss Curves" width="49%" />
+  <img src="paper_assets/fig3_confusion_matrix.png" alt="Confusion Matrix and Minimal-Pair Analysis" width="49%" />
+</p>
 
 ---
 
-## 🎓 Academic Phase-2 Presentation
+## 🎓 Research Paper, Presentations & Documentation
 
-The repository includes the complete 17-slide Phase 2 Machine Learning Mini-Project Presentation formatted according to university review standards:
-- **Presentation File**: [`OmniSign_3D_Phase2_Official_Template.pptx`](file:///c:/Users/JOEL%20JOE/BD_translator/OmniSign_3D_Phase2_Official_Template.pptx)
-- **Generation Script**: [`generate_presentation.py`](file:///c:/Users/JOEL%20JOE/BD_translator/generate_presentation.py) (uses `python-pptx` to programmatically build slides)
-- **Slide Deck Structure**:
-  1. Title Slide (Project Title, Subtitle, Team, Guide, Department)
-  2. Motivation & Problem Statement
-  3. Literature Survey & Existing Systems Comparison
-  4. Proposed System & Novelty
-  5. End-to-End System Architecture (Detailed Pipeline Flow)
-  6. Dataset Description & Statistics (WLASL-100 & WLASL-2000)
-  7. Data Preprocessing & 225-Point Normalization
-  8. Spatial-Temporal Deep Transformer Model Architecture
-  9. Optimized Bidirectional LSTM (BiLSTM) Architecture
-  10. Dual Ensemble Strategy & Weighted Softmax Fusion
-  11. Experimental Setup, Hyperparameters & Training Methodology
-  12. Results, Evaluation & Top-1 / Top-5 Benchmarks
-  13. Error Analysis, Confusion Pairs & Failure Modes
-  14. 3D Kinematics & Expressive Avatar Motion Synthesis
-  15. Ethical Considerations, Fairness & Deaf Culture Alignment
-  16. Challenges Encountered & Engineering Solutions
-  17. Conclusion, Key Takeaways & Phase-3 Roadmap
+All academic documentation, review presentations, and printable source listings are included directly in this repository:
+
+| Deliverable | File | Description |
+| :--- | :--- | :--- |
+| **Research Paper** | [`OmniSign_3D_Research_Paper_SFIT.docx`](OmniSign_3D_Research_Paper_SFIT.docx) | Full academic paper following IEEE references & institutional formatting ([`build_research_paper_docx.py`](build_research_paper_docx.py)) |
+| **Phase-1 Presentation** | [`OmniSign_3D_Phase1_Official_Template.pptx`](OmniSign_3D_Phase1_Official_Template.pptx) | 17-slide Phase-1 problem, dataset, preprocessing & baseline BiLSTM review ([`generate_phase1_presentation.py`](generate_phase1_presentation.py)) |
+| **Phase-2 Presentation** | [`OmniSign_3D_Phase2_Official_Template.pptx`](OmniSign_3D_Phase2_Official_Template.pptx) | 17-slide Phase-2 architecture, training, error analysis & 3D synthesis review ([`generate_presentation.py`](generate_presentation.py)) |
+| **Phase-3 Presentation** | [`OmniSign_3D_Phase3_Official_Template.pptx`](OmniSign_3D_Phase3_Official_Template.pptx) | 19-slide Final Review deck with literature tables, comparisons & deliverables ([`generate_phase3_presentation.py`](generate_phase3_presentation.py)) |
+| **Core Source Code PDF** | [`Project_Source_Code_small.pdf`](Project_Source_Code_small.pdf) | High-density 30-page syntax-highlighted PDF of core ML, vision & UI logic ([`build_compact_source_code_pdf.py`](build_compact_source_code_pdf.py)) |
 
 ---
 
 ## 📁 Project Directory Structure
 
-```
-BD_translator/
-├── app.py                                   # Core Flask REST backend server
-├── index.html                               # Studio web app (Three.js, MediaPipe, UI)
-├── requirements.txt                         # Python dependencies
-├── classes.json                             # 100 WLASL gloss labels
-├── classes_2000.json                        # 2,000 WLASL gloss labels
-├── avatar.glb                               # 3D GLB Cartoon Robo character
+```text
+ASL-translator/
+├── app.py                                    # Flask REST backend, ensemble inference & NLP engine
+├── index.html                                # Studio UI, Three.js 3D avatars & MediaPipe client
+├── live_test.py                              # Standalone desktop OpenCV real-time recognizer
+├── requirements.txt                          # Python dependencies
+├── classes.json                              # 100 WLASL benchmark gloss labels
+├── classes_2000.json                         # 2,000 WLASL vocabulary gloss labels
+├── avatar.glb                                # 3D PBR Cartoon Robo character asset
 │
-├── transformer_wlasl_100.h5                 # Spatial-Temporal Transformer weights
-├── bilstm_wlasl_100_optimized.h5            # Optimized BiLSTM weights
-├── bilstm_wlasl_100.h5                      # Baseline BiLSTM weights
+├── transformer_wlasl_100.h5                  # Trained Spatial-Temporal Transformer weights
+├── bilstm_wlasl_100_optimized.h5             # Trained Optimized BiLSTM weights
 │
-├── static_dataset/                          # 2,000 pre-computed 3D sign trajectories
-│   ├── hello.json                           # 60-frame normalized joint trajectories
-│   ├── thank you.json
-│   ├── water.json
-│   └── ... (2,000 sign JSON files)
+├── static_dataset/                           # 2,000 pre-computed 3D sign trajectory JSON files
+│   ├── hello.json
+│   ├── mother.json
+│   └── ... (2,000 total .json files)
 │
-├── OmniSign_3D_Phase2_Official_Template.pptx# Official 17-slide academic presentation
-├── generate_presentation.py                 # Automated presentation generator
-├── live_test.py                             # Standalone desktop OpenCV webcam runner
-├── train_model.py                           # WLASL-100 model training script
-├── train_model_2000.py                      # WLASL-2000 model training script
-├── extract_features_parallel.py             # Parallel MediaPipe feature extraction
-└── split_directories.py                     # Dataset partition utility
+├── train_model.py                            # WLASL-100 Transformer training script
+├── train_model_2000.py                       # Scaled WLASL-2000 Transformer training script
+├── extract_features_parallel.py              # Multiprocess MediaPipe 225-dim feature extractor
+├── split_directories.py                      # WLASL train/val/test video partition script
+│
+├── paper_assets/                             # High-resolution 300 DPI architecture & benchmark plots
+├── generate_paper_assets.py                  # Matplotlib figure generator
+├── build_research_paper_docx.py              # Research paper (.docx) compiler
+├── build_compact_source_code_pdf.py          # Two-column syntax-highlighted PDF generator
+├── generate_phase1_presentation.py           # Phase-1 deck generator
+├── generate_presentation.py                  # Phase-2 deck generator
+├── generate_phase3_presentation.py           # Phase-3 deck generator
+├── OmniSign_3D_Research_Paper_SFIT.docx      # Academic research paper
+├── OmniSign_3D_Phase1_Official_Template.pptx # Phase-1 presentation
+├── OmniSign_3D_Phase2_Official_Template.pptx # Phase-2 presentation
+├── OmniSign_3D_Phase3_Official_Template.pptx # Phase-3 presentation
+└── Project_Source_Code_small.pdf             # Compact core logic PDF listing
 ```
 
 ---
 
 ## 📡 REST API Reference
 
-The backend server exposes the following JSON endpoints:
-
-### 1. System Status
-`GET /api/status`
-- **Response**:
-  ```json
-  {
-    "status": "online",
-    "classes_count": 100,
-    "input_shape": [60, 225],
-    "models": {
-      "transformer": true,
-      "bilstm": true,
-      "ensemble_weights": {"transformer": 0.65, "bilstm": 0.35}
-    }
-  }
-  ```
-
-### 2. Gesture Prediction (Real-Time Vision)
-`POST /api/predict`
-- **Request Body**:
-  ```json
-  {
-    "landmarks": [[... 225 floats ...], ... 60 frames ...]
-  }
-  ```
-- **Response**:
-  ```json
-  {
-    "prediction": "hello",
-    "confidence": 0.942,
-    "top5": [
-      {"word": "hello", "confidence": 0.942},
-      {"word": "thank you", "confidence": 0.031},
-      {"word": "welcome", "confidence": 0.012},
-      {"word": "yes", "confidence": 0.008},
-      {"word": "good", "confidence": 0.007}
-    ],
-    "latency_ms": 78.4
-  }
-  ```
-
-### 3. Motion Trajectory Fetcher
-`GET /api/get-motion?word=hello` or `POST /api/get-motion` with `{"word": "hello"}`
-- **Response**:
-  ```json
-  {
-    "status": "success",
-    "word": "hello",
-    "data": [
-      {"frame": 0, "pose": [...], "left_hand": [...], "right_hand": [...]},
-      ... 60 frames ...
-    ]
-  }
-  ```
-
-### 4. Text-to-Sign Sentence Translation
-`POST /api/translate-text`
-- **Request Body**:
-  ```json
-  {
-    "sentence": "Hello, my mother wants to drink water."
-  }
-  ```
-- **Response**:
-  ```json
-  {
-    "status": "success",
-    "original": "Hello, my mother wants to drink water.",
-    "words": ["hello", "mother", "drink", "water"],
-    "skipped": ["my", "wants", "to"],
-    "total_frames": 264,
-    "word_timings": [
-      {"word": "hello", "start_frame": 0, "end_frame": 59},
-      {"word": "mother", "start_frame": 68, "end_frame": 127},
-      {"word": "drink", "start_frame": 136, "end_frame": 195},
-      {"word": "water", "start_frame": 204, "end_frame": 263}
-    ],
-    "frames": [...]
-  }
-  ```
-
-### 5. Sign-to-Sentence Formulation
-`POST /api/assemble-sentence`
-- **Request Body**:
-  ```json
-  {
-    "words": ["doctor", "give", "medicine"]
-  }
-  ```
-- **Response**:
-  ```json
-  {
-    "status": "success",
-    "assembled_sentence": "The doctor gives medicine."
-  }
-  ```
-
-### 6. Video Transcriber
-`POST /api/transcribe-video`
-- **Request**: Multipart form data with file field `video` (`.mp4`, `.webm`, `.avi`, `.mov`).
-- **Response**:
-  ```json
-  {
-    "status": "success",
-    "recognized_signs": [
-      {"word": "hello", "confidence": 0.89, "start_sec": 0.0, "end_sec": 2.0},
-      {"word": "water", "confidence": 0.85, "start_sec": 2.5, "end_sec": 4.5}
-    ],
-    "assembled_sentence": "Hello, please give me water."
-  }
-  ```
+| Endpoint | Method | Purpose | Request / Key Response Fields |
+| :--- | :---: | :--- | :--- |
+| `/` | `GET` | Serve web studio | Serves [`index.html`](index.html) |
+| `/api/status` | `GET` | Backend telemetry | `{status, models, ensemble_weights, num_classes, total_3d_signs, input_shape}` |
+| `/api/health` | `GET` | Health probe | `{status, timestamp, models_loaded}` |
+| `/api/vocabulary` | `GET` | Sign catalog & categories | `{count, total_dataset_classes, total_3d_signs, classes, all_classes, signs_3d, categories}` |
+| `/api/predict` | `POST` | Real-time sign prediction | **In:** `{"landmarks": [[225 floats], ...]}` → **Out:** `{prediction, confidence, percent, top_predictions, latency_ms}` |
+| `/api/translate-text` | `GET`/`POST` | Sentence to 3D keyframes | **In:** `{"sentence": "..."}` → **Out:** `{input_text, asl_glosses, skipped_words, word_timings, total_frames, frames}` *(aliases: `/api/get-motion`, `/api/motion`)* |
+| `/api/assemble-sentence` | `POST` | Glosses to English sentence | **In:** `{"words": ["doctor", "give", "medicine"]}` → **Out:** `{asl_glosses, english_sentence}` |
+| `/api/transcribe-video` | `POST` | Full video file transcription | **In:** multipart form `video` or `file` → **Out:** `{success, filename, duration_sec, fps, total_frames, recognized_words, english_sentence, segments}` |
 
 ---
 
 ## 🚀 Quick Start & Installation Guide
 
 ### Prerequisites
-- **Python**: 3.10 or 3.11 (recommended)
-- **Web Browser**: Chrome, Edge, Firefox, or Brave (supporting WebGL and WebAssembly)
-- **Webcam**: Standard 720p or 1080p camera for real-time recognition
+- **Python 3.10 or 3.11** (recommended for TensorFlow 2.16 + MediaPipe compatibility)
+- Modern browser with WebGL support (Chrome, Edge, Firefox, Brave)
+- Webcam for live gesture recognition
 
-### 1. Clone the Repository
+### Setup & Launch
 ```bash
+# 1. Clone the repository
 git clone https://github.com/joelvarghese023-ship-it/ASL-translator.git
 cd ASL-translator
-```
 
-### 2. Set Up a Virtual Environment
-```bash
-# Create virtual environment
+# 2. Create and activate virtual environment
 python -m venv sign_lang_env
 
-# On Windows:
+# Windows:
 .\sign_lang_env\Scripts\activate
-
-# On macOS / Linux:
+# macOS / Linux:
 source sign_lang_env/bin/activate
-```
 
-### 3. Install Dependencies
-```bash
+# 3. Install dependencies
 pip install -r requirements.txt
-```
 
-### 4. Launch the Studio Server
-```bash
+# 4. Run the Studio server
 python app.py
 ```
-
-Open your browser and navigate to:
-```
-http://localhost:5000
-```
+Then open **[http://localhost:5000](http://localhost:5000)** in your browser.
 
 ---
 
 ## 🖥️ Desktop OpenCV Mode
 
-If you wish to test gesture recognition directly through an OpenCV window without launching the web interface:
-
+To run standalone real-time webcam gesture recognition in an OpenCV window:
 ```bash
 python live_test.py
 ```
-
-- **Features**:
-  - Displays real-time webcam feed with MediaPipe landmarks.
-  - Renders top prediction, live confidence meter, and Top-5 candidate probability bar chart.
-  - Press <kbd>q</kbd> to quit.
+- Displays live pose/hand skeleton overlays, prediction banner, confidence gauge, FPS counter, and Top-3 candidate bars.
+- Press <kbd>q</kbd> to exit.
 
 ---
 
 ## ⌨️ Keyboard Shortcuts Reference
 
-| Shortcut | Description |
+| Key | Action |
 | :---: | :--- |
-| <kbd>Space</kbd> | Toggle Play / Pause on 3D avatar animation |
-| <kbd>&larr;</kbd> | Step backward exactly 1 frame |
-| <kbd>&rarr;</kbd> | Step forward exactly 1 frame |
-| <kbd>L</kbd> | Toggle animation looping on / off |
-| <kbd>C</kbd> | Toggle camera video stream on / off |
-| <kbd>R</kbd> | Reset 3D orbit camera perspective to default |
-| <kbd>V</kbd> | Open / Close the 2,000 Sign Vocabulary Library |
-| <kbd>Esc</kbd> | Dismiss active modal or video transcriber dialog |
+| <kbd>Space</kbd> | Play / Pause 3D avatar animation |
+| <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> | Step backward / forward 1 frame |
+| <kbd>L</kbd> | Toggle animation looping |
+| <kbd>C</kbd> | Toggle webcam stream on / off |
+| <kbd>R</kbd> | Reset 3D camera orbit view |
+| <kbd>V</kbd> | Open / Close 2,000-Sign Vocabulary Modal |
+| <kbd>Esc</kbd> | Close active modal |
 
 ---
 
 ## 📄 License & Citation
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
-
-If you use OmniSign 3D or its datasets in academic research, please cite:
+This project is licensed under the **MIT License** — see [`LICENSE`](LICENSE) for details.
 
 ```bibtex
 @misc{omnisign3d2026,
-  author = {OmniSign 3D Development Team},
-  title = {OmniSign 3D: Bidirectional American Sign Language Studio with Neural Ensemble Vision and Expressive 3D Kinematics},
+  author = {Joel Joe Varghese},
+  title = {OmniSign 3D: Bidirectional American Sign Language Recognition and 3D Kinematic Motion Synthesis},
   year = {2026},
   publisher = {GitHub},
   howpublished = {\url{https://github.com/joelvarghese023-ship-it/ASL-translator}}

@@ -151,7 +151,7 @@ class NumberedCanvas(canvas.Canvas):
 
 
 def generate_compact_pdf():
-    output_filename = "Project_Source_Code.pdf"
+    output_filename = "Project_Source_Code_small.pdf"
     root_dir = os.path.dirname(os.path.abspath(__file__))
 
     # Page Geometry: Letter (612 x 792 pt), 24 pt horizontal margins, 32 pt vertical margins

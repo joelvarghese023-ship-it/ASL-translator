@@ -26,102 +26,94 @@ plt.rcParams['axes.linewidth'] = 0.8
 
 def generate_figure_1():
     """Figure 1: End-to-End System Architecture and Workflow Diagram"""
-    fig = plt.figure(figsize=(12, 6.5), dpi=300)
+    fig = plt.figure(figsize=(12.5, 6.8), dpi=300)
     ax = fig.add_subplot(111)
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 100)
     ax.axis('off')
-
-    # Background canvas tint
     fig.patch.set_facecolor('#ffffff')
 
-    # Bounding boxes for Subsystems
-    # Subsystem 1: Input & Perception
-    rect1 = patches.FancyBboxPatch((2, 52), 26, 42, boxstyle="round,pad=1.2,rounding_size=2",
+    # Bounding boxes for Subsystems (clean gap at y=46..54 for cross-loop arrow)
+    rect1 = patches.FancyBboxPatch((2, 55), 24, 41, boxstyle="round,pad=1.0,rounding_size=2",
                                   facecolor="#F0F4F8", edgecolor="#2B6CB0", linewidth=1.5, linestyle="--")
     ax.add_patch(rect1)
-    ax.text(15, 91, "1. PERCEPTION & PREPROCESSING", fontsize=10, fontweight='bold', color="#1A365D", ha='center')
+    ax.text(14, 93.2, "1. PERCEPTION & INPUT", fontsize=9.5, fontweight='bold', color="#1A365D", ha='center')
 
-    # Subsystem 2: Recognition Engine
-    rect2 = patches.FancyBboxPatch((32, 52), 34, 42, boxstyle="round,pad=1.2,rounding_size=2",
+    rect2 = patches.FancyBboxPatch((29, 55), 38, 41, boxstyle="round,pad=1.0,rounding_size=2",
                                   facecolor="#EDFDFD", edgecolor="#00A3C4", linewidth=1.5, linestyle="--")
     ax.add_patch(rect2)
-    ax.text(49, 91, "2. DUAL NEURAL ENSEMBLE (SIGN → TEXT)", fontsize=10, fontweight='bold', color="#065666", ha='center')
+    ax.text(48, 93.2, "2. DUAL NEURAL ENSEMBLE (SIGN → TEXT)", fontsize=9.5, fontweight='bold', color="#065666", ha='center')
 
-    # Subsystem 3: Postprocessing & TTS
-    rect3 = patches.FancyBboxPatch((70, 52), 28, 42, boxstyle="round,pad=1.2,rounding_size=2",
+    rect3 = patches.FancyBboxPatch((70, 55), 28, 41, boxstyle="round,pad=1.0,rounding_size=2",
                                   facecolor="#F7FAFC", edgecolor="#4A5568", linewidth=1.5, linestyle="--")
     ax.add_patch(rect3)
-    ax.text(84, 91, "3. NLP FORMULATION & SPEECH", fontsize=10, fontweight='bold', color="#2D3748", ha='center')
+    ax.text(84, 93.2, "3. NLP FORMULATION & SPEECH", fontsize=9.5, fontweight='bold', color="#2D3748", ha='center')
 
-    # Subsystem 4: Text-to-Sign & 3D Kinematics
-    rect4 = patches.FancyBboxPatch((2, 4), 96, 42, boxstyle="round,pad=1.2,rounding_size=2",
+    rect4 = patches.FancyBboxPatch((2, 3), 96, 42, boxstyle="round,pad=1.0,rounding_size=2",
                                   facecolor="#FAF5FF", edgecolor="#805AD5", linewidth=1.5, linestyle="--")
     ax.add_patch(rect4)
-    ax.text(50, 42, "4. BIDIRECTIONAL KINEMATIC SYNTHESIS & 3D AVATAR ENGINE (TEXT → SIGN)", fontsize=10, fontweight='bold', color="#44337A", ha='center')
+    ax.text(50, 42.2, "4. BIDIRECTIONAL KINEMATIC SYNTHESIS & 3D AVATAR ENGINE (TEXT → SIGN)", fontsize=9.5, fontweight='bold', color="#44337A", ha='center')
 
-    # Helper function for process blocks
     def draw_block(x, y, w, h, title, subtitle, color, text_color="white"):
-        p = patches.FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.8,rounding_size=1.5",
+        p = patches.FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.6,rounding_size=1.4",
                                    facecolor=color, edgecolor="#2D3748", linewidth=0.8)
         ax.add_patch(p)
-        ax.text(x + w/2, y + h*0.62, title, fontsize=8.5, fontweight='bold', color=text_color, ha='center', va='center')
-        ax.text(x + w/2, y + h*0.28, subtitle, fontsize=7, color=text_color, ha='center', va='center')
+        ax.text(x + w/2, y + h*0.64, title, fontsize=8.2, fontweight='bold', color=text_color, ha='center', va='center')
+        if subtitle:
+            ax.text(x + w/2, y + h*0.26, subtitle, fontsize=6.8, color=text_color, ha='center', va='center')
 
     # Subsystem 1 blocks
-    draw_block(4, 76, 22, 10, "Video / Webcam Input", "30 FPS RGB Stream (1080p)", "#2B6CB0")
-    draw_block(4, 60, 22, 11, "MediaPipe Holistic", "225 Keypoints (Pose, Hands, Lips)", "#3182CE")
-    draw_block(4, 45, 22, 0.1, "", "", "#ffffff") # spacer
+    draw_block(4, 78, 20, 11, "Video / Webcam Input", "30 FPS Live Cam / MP4 Upload", "#2B6CB0")
+    draw_block(4, 58, 20, 13, "MediaPipe Holistic", "75 Landmarks × 3 = 225 Dims\n(33 Pose + 21 LH + 21 RH)", "#3182CE")
+    ax.annotate('', xy=(14, 71.8), xytext=(14, 77.2), arrowprops=dict(arrowstyle="->", color="#2B6CB0", lw=1.8))
 
-    # Arrow 1 -> 2
-    ax.annotate('', xy=(15, 71), xytext=(15, 76), arrowprops=dict(arrowstyle="->", color="#2B6CB0", lw=1.8))
-    ax.annotate('', xy=(32, 65), xytext=(26, 65), arrowprops=dict(arrowstyle="->", color="#2B6CB0", lw=2))
+    # Arrow 1 -> 2 (into Normalizer)
+    ax.plot([24.6, 27.5, 27.5, 30.4], [64.5, 64.5, 84.5, 84.5], color="#2B6CB0", lw=1.8)
+    ax.annotate('', xy=(30.8, 84.5), xytext=(29.5, 84.5), arrowprops=dict(arrowstyle="->", color="#2B6CB0", lw=1.8))
 
-    # Preprocessing block inside Subsystem 2
-    draw_block(34, 75, 30, 10, "Coordinate Invariant Normalizer", "Nose-centered + Shoulder scale + T=60", "#2C7A7B")
+    # Subsystem 2 blocks
+    draw_block(31, 80, 34, 9, "Coordinate Invariant Normalizer", "Nose-Anchor Origin + Shoulder Scale + Linear Interp (T=60)", "#2C7A7B")
+    draw_block(31, 67.5, 16, 8.5, "Spatial-Temporal Transformer", "65% Wt • Conv1D + 4-Head Attn", "#00A3C4")
+    draw_block(49, 67.5, 16, 8.5, "Optimized BiLSTM", "35% Wt • Masking + 128/256 Units", "#00B5D8")
+    draw_block(34, 56.5, 28, 7.5, "Weighted Softmax Fusion", "P_ens = 0.65·P_Trans + 0.35·P_BiLSTM", "#285E61")
 
-    # Dual models
-    draw_block(34, 62, 14, 10, "Spatial-Temporal\nTransformer", "65% Ensemble Weight\n4-Head Self-Attention", "#00A3C4")
-    draw_block(50, 62, 14, 10, "Optimized\nBiLSTM", "35% Ensemble Weight\n2x128 Units + Recurrent Reg.", "#00B5D8")
+    ax.annotate('', xy=(39, 76.7), xytext=(39, 79.3), arrowprops=dict(arrowstyle="->", color="#2C7A7B", lw=1.5))
+    ax.annotate('', xy=(57, 76.7), xytext=(57, 79.3), arrowprops=dict(arrowstyle="->", color="#2C7A7B", lw=1.5))
+    ax.annotate('', xy=(45, 64.7), xytext=(39, 66.8), arrowprops=dict(arrowstyle="->", color="#00A3C4", lw=1.5))
+    ax.annotate('', xy=(51, 64.7), xytext=(57, 66.8), arrowprops=dict(arrowstyle="->", color="#00B5D8", lw=1.5))
 
-    # Arrows inside Subsystem 2
-    ax.annotate('', xy=(41, 72), xytext=(41, 75), arrowprops=dict(arrowstyle="->", color="#2C7A7B", lw=1.5))
-    ax.annotate('', xy=(57, 72), xytext=(57, 75), arrowprops=dict(arrowstyle="->", color="#2C7A7B", lw=1.5))
-
-    # Fusion block
-    draw_block(36, 45+7, 26, 7.5, "Weighted Softmax Fusion", "P_ens = 0.65 P_trans + 0.35 P_lstm", "#285E61")
-    ax.annotate('', xy=(49, 60), xytext=(41, 62), arrowprops=dict(arrowstyle="->", color="#00A3C4", lw=1.5))
-    ax.annotate('', xy=(49, 60), xytext=(57, 62), arrowprops=dict(arrowstyle="->", color="#00B5D8", lw=1.5))
-
-    # Arrow to Subsystem 3
-    ax.annotate('', xy=(72, 70), xytext=(66, 70), arrowprops=dict(arrowstyle="->", color="#285E61", lw=2))
+    # Arrow 2 -> 3 (clean orthogonal elbow into Tape)
+    ax.plot([62.6, 68.5, 68.5, 71.4], [60.2, 60.2, 83.5, 83.5], color="#285E61", lw=1.8)
+    ax.annotate('', xy=(71.8, 83.5), xytext=(70.5, 83.5), arrowprops=dict(arrowstyle="->", color="#285E61", lw=1.8))
 
     # Subsystem 3 blocks
-    draw_block(73, 75, 22, 10, "Live Transcription Tape", "Confidence Filter & Replay Token", "#4A5568")
-    draw_block(73, 62, 22, 9, "NLP Sentence Formulator", "Grammar, Articles, Agreement", "#2D3748")
-    draw_block(73, 49, 22, 9, "Web Speech Audio (TTS)", "Spoken English Output", "#1A202C")
+    draw_block(72, 79, 24, 9, "Live Transcription Tape", "Top-5 HUD + Click-to-Replay", "#4A5568")
+    draw_block(72, 67.5, 24, 8.5, "NLP Sentence Formulator", "Subject-Verb, Articles & Questions", "#2D3748")
+    draw_block(72, 56.5, 24, 8, "Web Speech Audio (TTS)", "Spoken English Audio Synthesis", "#1A202C")
 
-    ax.annotate('', xy=(84, 71), xytext=(84, 75), arrowprops=dict(arrowstyle="->", color="#4A5568", lw=1.5))
-    ax.annotate('', xy=(84, 58), xytext=(84, 62), arrowprops=dict(arrowstyle="->", color="#2D3748", lw=1.5))
+    ax.annotate('', xy=(84, 76.7), xytext=(84, 78.3), arrowprops=dict(arrowstyle="->", color="#4A5568", lw=1.5))
+    ax.annotate('', xy=(84, 65.2), xytext=(84, 66.8), arrowprops=dict(arrowstyle="->", color="#2D3748", lw=1.5))
+
+    # Clean orthogonal Bidirectional Feedback Channel inside gap y=49.8 (no box overlap!)
+    ax.plot([84, 84, 13.5, 13.5], [55.8, 49.8, 49.8, 39.2], color="#D53F8C", lw=1.8, linestyle="--")
+    ax.annotate('', xy=(13.5, 38.8), xytext=(13.5, 40.5), arrowprops=dict(arrowstyle="->", color="#D53F8C", lw=1.8))
+    ax.text(48.8, 50.0, "  Bidirectional Replay & Sentence Synthesis Loop  ", fontsize=7.8, fontweight='bold',
+            color="#97266D", ha='center', va='center',
+            bbox=dict(boxstyle="round,pad=0.25", facecolor="#FFF5F7", edgecolor="#D53F8C", lw=0.8))
 
     # Subsystem 4 (Bottom - Text to 3D Sign)
-    draw_block(5, 23, 17, 13, "English Text Input", "Natural Language Prompt\n(e.g., 'Hello mother!')", "#6B46C1")
-    draw_block(26, 23, 21, 13, "NLP Normalizer & Dict", "Lemmatization, Stop-words,\n100+ Synonym Gloss Mappings", "#805AD5")
-    draw_block(51, 23, 20, 13, "8-Frame Hermite Blending", "Cubic Ease-In-Out Spline\nP(t) Transition Interpolation", "#9F7AEA")
-    draw_block(75, 23, 21, 13, "Three.js 3D Avatar ('Leo')", "21 Finger Joints/Hand, Eyes,\nProcedural Blinks & Breathing", "#553C9A")
+    draw_block(4, 22, 19, 16, "English Text Input", "Natural Language Prompt\n(e.g., 'Hello mother!')", "#6B46C1")
+    draw_block(27, 22, 21, 16, "NLP Gloss Compiler", "Tokenization, Stop-Words,\n100+ Synonym Mappings", "#805AD5")
+    draw_block(52, 22, 20, 16, "8-Frame Hermite Blend", "Cubic Smoothstep Spline\nα = 3t² - 2t³ Interpolation", "#9F7AEA")
+    draw_block(76, 22, 20, 16, "Three.js 3D Avatar ('Leo')", "21 Finger Joints/Hand, Eyes,\nProcedural Blinks & Trails", "#553C9A")
 
-    # Arrows for Subsystem 4
-    ax.annotate('', xy=(26, 29.5), xytext=(22, 29.5), arrowprops=dict(arrowstyle="->", color="#6B46C1", lw=2))
-    ax.annotate('', xy=(51, 29.5), xytext=(47, 29.5), arrowprops=dict(arrowstyle="->", color="#805AD5", lw=2))
-    ax.annotate('', xy=(75, 29.5), xytext=(71, 29.5), arrowprops=dict(arrowstyle="->", color="#9F7AEA", lw=2))
-
-    # Connecting link between Speech / Formulator and Synthesis (Bidirectional feedback)
-    ax.annotate('Bidirectional Synthesis Trigger', xy=(15, 36), xytext=(73, 53.5),
-                arrowprops=dict(arrowstyle="->", connectionstyle="arc3,rad=0.35", color="#D53F8C", lw=1.8, linestyle="--"))
+    ax.annotate('', xy=(26.3, 30), xytext=(23.7, 30), arrowprops=dict(arrowstyle="->", color="#6B46C1", lw=1.8))
+    ax.annotate('', xy=(51.3, 30), xytext=(48.7, 30), arrowprops=dict(arrowstyle="->", color="#805AD5", lw=1.8))
+    ax.annotate('', xy=(75.3, 30), xytext=(72.7, 30), arrowprops=dict(arrowstyle="->", color="#9F7AEA", lw=1.8))
 
     # Lower info strip
-    draw_block(5, 9, 91, 10, "Static Kinematic Dataset: 2,000 WLASL Signs (Lightweight JSON)",
-               "Pre-computed 60-frame trajectories covering 100% of WLASL vocabulary for zero-latency browser streaming", "#44337A")
+    draw_block(4, 6.5, 92, 10, "Static Kinematic Dataset: 2,000 WLASL Signs (Lightweight JSON)",
+               "Pre-computed kinematic trajectories covering 100% of WLASL vocabulary for instant browser streaming", "#44337A")
 
     plt.tight_layout()
     output_path = os.path.join(output_dir, "fig1_system_workflow.png")
@@ -281,19 +273,20 @@ def generate_figure_3():
     colors = ['#E53E3E', '#DD6B20', '#D69E2E', '#3182CE', '#805AD5']
 
     y_pos = np.arange(len(pair_labels))
-    ax2.barh(y_pos, error_rates, color=colors, height=0.6, edgecolor='#2D3748', linewidth=0.8)
+    ax2.barh(y_pos - 0.08, error_rates, color=colors, height=0.44, edgecolor='#2D3748', linewidth=0.8)
     ax2.set_yticks(y_pos)
     ax2.set_yticklabels(pair_labels, fontsize=9.5, fontweight='bold')
     ax2.invert_yaxis()  # Top-down
     ax2.set_xlabel('Inter-Class Cross-Confusion Rate (%)', fontsize=9.5)
     ax2.set_title('(b) Primary Minimal-Pair Cross Confusion', fontsize=10.5, fontweight='bold', pad=8)
     ax2.set_xlim(0, 25)
+    ax2.set_ylim(len(pair_labels) - 0.4, -0.55)
     ax2.grid(True, axis='x', linestyle='--', alpha=0.5)
 
-    # Annotate bars
+    # Annotate bars cleanly without touching bar edges
     for i, (v, p) in enumerate(zip(error_rates, pairs)):
-        ax2.text(v + 0.4, i, f"{v}%", va='center', fontsize=8.5, fontweight='bold')
-        ax2.text(1, i + 0.32, p[1], va='center', fontsize=7, style='italic', color='#4A5568')
+        ax2.text(v + 0.5, i - 0.08, f"{v}%", va='center', fontsize=8.5, fontweight='bold')
+        ax2.text(0.4, i + 0.30, p[1], va='center', fontsize=7.2, style='italic', color='#4A5568')
 
     plt.tight_layout()
     output_path = os.path.join(output_dir, "fig3_confusion_matrix.png")
@@ -304,37 +297,36 @@ def generate_figure_3():
 
 def generate_figure_4():
     """Figure 4: 225-Point Holistic Landmark Feature Map and Normalization"""
-    fig = plt.figure(figsize=(10, 5), dpi=300)
+    fig = plt.figure(figsize=(11.5, 5.4), dpi=300)
     ax = fig.add_subplot(111)
-    ax.set_xlim(-1.2, 1.2)
-    ax.set_ylim(-1.4, 0.9)
+    ax.set_xlim(-1.68, 1.68)
+    ax.set_ylim(-1.12, 0.92)
     ax.set_aspect('equal')
     ax.axis('off')
 
     # Title
-    ax.text(0, 0.80, "225-Point MediaPipe Holistic Landmark Vector & Spatial Normalization",
-            fontsize=11, fontweight='bold', ha='center', color='#1A365D')
-    ax.text(0, 0.70, r"Normalized Coordinates: $x' = (x - x_{\mathrm{nose}}) / D_{\mathrm{shoulder}}$",
+    ax.text(0, 0.80, "225-Dimensional MediaPipe Holistic Vector & Spatial Normalization",
+            fontsize=11.5, fontweight='bold', ha='center', color='#1A365D')
+    ax.text(0, 0.68, r"Normalized Coordinates: $p' = (p - p_{\mathrm{nose}}) / D_{\mathrm{shoulder}}$",
             fontsize=9.5, ha='center', color='#2B6CB0')
 
-    # Draw Upper Body Skeleton
+    # Draw Pose Skeleton cleanly centered in [-0.55, 0.55]
     nose = np.array([0.0, 0.35])
     l_eye = np.array([-0.06, 0.42])
     r_eye = np.array([0.06, 0.42])
     l_ear = np.array([-0.14, 0.40])
     r_ear = np.array([0.14, 0.40])
-    mouth = np.array([0.0, 0.26])
+    mouth = np.array([0.0, 0.27])
 
-    l_shoulder = np.array([-0.38, 0.05])
-    r_shoulder = np.array([0.38, 0.05])
-    l_elbow = np.array([-0.52, -0.28])
-    r_elbow = np.array([0.52, -0.28])
-    l_wrist = np.array([-0.42, -0.58])
-    r_wrist = np.array([0.42, -0.58])
-    l_hip = np.array([-0.22, -0.75])
-    r_hip = np.array([0.22, -0.75])
+    l_shoulder = np.array([-0.34, 0.05])
+    r_shoulder = np.array([0.34, 0.05])
+    l_elbow = np.array([-0.46, -0.26])
+    r_elbow = np.array([0.46, -0.26])
+    l_wrist = np.array([-0.38, -0.54])
+    r_wrist = np.array([0.38, -0.54])
+    l_hip = np.array([-0.20, -0.72])
+    r_hip = np.array([0.20, -0.72])
 
-    # Connect Pose Skeleton
     bones = [
         (nose, l_eye), (nose, r_eye), (l_eye, l_ear), (r_eye, r_ear),
         (nose, mouth), (mouth, (l_shoulder + r_shoulder)/2),
@@ -346,78 +338,73 @@ def generate_figure_4():
     for p1, p2 in bones:
         ax.plot([p1[0], p2[0]], [p1[1], p2[1]], color='#CBD5E0', lw=2.5, zorder=1)
 
-    # Plot Pose Landmarks (75 dims = 25 points * 3)
+    # Plot Pose Landmarks (33 points * 3 = 99 dims)
     pose_pts = [nose, l_eye, r_eye, l_ear, r_ear, mouth, l_shoulder, r_shoulder, l_elbow, r_elbow, l_wrist, r_wrist, l_hip, r_hip]
     px = [p[0] for p in pose_pts]
     py = [p[1] for p in pose_pts]
-    ax.scatter(px, py, color='#3182CE', s=60, zorder=3, edgecolors='white', lw=1.2, label='Upper Pose Keypoints (25 pts × 3 = 75 dims)')
+    ax.scatter(px, py, color='#3182CE', s=55, zorder=3, edgecolors='white', lw=1.2,
+               label='Pose Skeleton (33 landmarks × 3 = 99 dims)')
 
     # Draw Shoulder Distance Normalization Line
     ax.plot([l_shoulder[0], r_shoulder[0]], [l_shoulder[1]+0.06, r_shoulder[1]+0.06],
-            color='#E53E3E', linestyle='--', lw=1.5, zorder=4)
-    ax.text(0, 0.14, r"Scale Factor $D_{\mathrm{shoulder}}$", color='#C53030', fontsize=8, fontweight='bold', ha='center')
+            color='#E53E3E', linestyle='--', lw=1.6, zorder=4)
+    ax.text(0, 0.14, r"Scale Factor $D_{\mathrm{shoulder}}$", color='#C53030', fontsize=8.2, fontweight='bold', ha='center',
+            bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="none", alpha=0.85))
 
     # Draw Nose Centering Marker
-    ax.scatter([nose[0]], [nose[1]], color='#E53E3E', s=120, zorder=5, marker='*', label=r'Origin Anchor $(x_{\mathrm{nose}}, y_{\mathrm{nose}}, z_{\mathrm{nose}})$')
+    ax.scatter([nose[0]], [nose[1]], color='#E53E3E', s=130, zorder=5, marker='*',
+               label=r'Origin Anchor $(x_{\mathrm{nose}}, y_{\mathrm{nose}}, z_{\mathrm{nose}})$')
 
     # Draw Hand Keypoints (Left Hand 21 pts, Right Hand 21 pts)
     def draw_hand(wrist, angle_offset, color, label_text=None):
         hand_pts = [wrist]
-        # 5 fingers
         for f in range(5):
             angle = angle_offset + (f - 2) * 0.15
             prev = wrist
             for seg in range(1, 4):
-                dist = 0.06 * seg
+                dist = 0.055 * seg
                 pt = wrist + np.array([np.sin(angle) * dist, -np.cos(angle) * dist])
                 ax.plot([prev[0], pt[0]], [prev[1], pt[1]], color=color, lw=1.2, alpha=0.7, zorder=2)
                 hand_pts.append(pt)
                 prev = pt
         hx = [p[0] for p in hand_pts]
         hy = [p[1] for p in hand_pts]
-        ax.scatter(hx, hy, color=color, s=25, zorder=3, edgecolors='white', lw=0.6, label=label_text)
+        ax.scatter(hx, hy, color=color, s=22, zorder=3, edgecolors='white', lw=0.6, label=label_text)
 
-    draw_hand(l_wrist, -0.4, '#DD6B20', 'Left Hand (21 pts × 3 = 63 dims)')
-    draw_hand(r_wrist, 0.4, '#38A169', 'Right Hand (21 pts × 3 = 63 dims)')
+    draw_hand(l_wrist, -0.35, '#DD6B20', 'Left Hand (21 joints × 3 = 63 dims)')
+    draw_hand(r_wrist, 0.35, '#38A169', 'Right Hand (21 joints × 3 = 63 dims)')
 
-    # Draw Lip Contours (8 key points around mouth)
-    angles = np.linspace(0, 2*np.pi, 9)[:-1]
-    lip_pts = [mouth + np.array([np.cos(a)*0.045, np.sin(a)*0.025]) for a in angles]
-    lx = [p[0] for p in lip_pts]
-    ly = [p[1] for p in lip_pts]
-    ax.scatter(lx, ly, color='#D53F8C', s=30, zorder=4, edgecolors='white', lw=0.8, label='Lip Contours (8 pts × 3 = 24 dims)')
-
-    # Add Summary Annotations on Sides
+    # Side Annotation Boxes positioned completely outside skeleton bounds [-0.55, 0.55]
     summary_box_left = (
-        "Feature Representation:\n"
-        "• Pose (Upper Body): 75 dims\n"
-        "• Left Hand: 63 dims\n"
-        "• Right Hand: 63 dims\n"
-        "• Lip Contours: 24 dims\n"
-        "─────────────────────\n"
-        "Total Vector: 225 dims / frame\n"
+        "Holistic Vector Breakdown:\n"
+        "• Pose Skeleton:  33 × 3 =  99 dims\n"
+        "• Left Hand:      21 × 3 =  63 dims\n"
+        "• Right Hand:     21 × 3 =  63 dims\n"
+        "───────────────────────────────────\n"
+        "Total Landmarks: 75 keypoints\n"
+        "Vector Length:   225 dims / frame\n"
         "Sequence Window: T = 60 frames\n"
-        "Tensor Shape: (1, 60, 225)"
+        "Model Tensor:    (Batch, 60, 225)"
     )
-    ax.text(-1.15, -0.3, summary_box_left, fontsize=8,
-            bbox=dict(boxstyle="round,pad=0.6", facecolor="#F7FAFC", edgecolor="#CBD5E0", alpha=0.9))
+    ax.text(-1.62, -0.18, summary_box_left, fontsize=8.0, family='monospace', va='center',
+            bbox=dict(boxstyle="round,pad=0.65", facecolor="#F7FAFC", edgecolor="#CBD5E0", alpha=0.95))
 
     summary_box_right = (
         "Invariance Transformations:\n"
-        "1. Translation Normalization:\n"
-        "   x' = x - x_nose\n"
-        "2. Scale Normalization:\n"
-        "   p'' = x' / (||p_R - p_L|| + ε)\n"
-        "3. Temporal Resampling:\n"
-        "   Linear interpolation to 60 frames\n"
-        "─────────────────────\n"
-        "Advantage: Invariant to user distance,\n"
-        "body proportions, & frame rate."
+        "1. Translation Centering:\n"
+        "   p' = p - p_nose\n"
+        "2. Shoulder Scale Normalization:\n"
+        "   p'' = p' / D_shoulder\n"
+        "3. Temporal Standardization:\n"
+        "   Linear interp & window T = 60\n"
+        "───────────────────────────────────\n"
+        "Effect: Invariant to user distance,\n"
+        "screen position & body proportions."
     )
-    ax.text(0.48, -0.3, summary_box_right, fontsize=8,
-            bbox=dict(boxstyle="round,pad=0.6", facecolor="#F7FAFC", edgecolor="#CBD5E0", alpha=0.9))
+    ax.text(0.68, -0.18, summary_box_right, fontsize=8.0, family='monospace', va='center',
+            bbox=dict(boxstyle="round,pad=0.65", facecolor="#F7FAFC", edgecolor="#CBD5E0", alpha=0.95))
 
-    ax.legend(loc='lower center', ncol=2, fontsize=7.5, framealpha=0.95, bbox_to_anchor=(0.5, -0.05))
+    ax.legend(loc='lower center', ncol=2, fontsize=8, framealpha=0.95, bbox_to_anchor=(0.5, -0.02))
 
     plt.tight_layout()
     output_path = os.path.join(output_dir, "fig4_landmark_feature_map.png")

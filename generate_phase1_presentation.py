@@ -150,7 +150,7 @@ def create_phase1_deck():
     add_bullet(tf3, "  - Test Set (15%):", "316 samples held out for rigorous final generalization benchmarking.", level=1, pt_size=14, space_after=6)
 
     add_bullet(tf3, "• Feature Description & Data Snapshot:", "", level=0, pt_size=15, space_after=3)
-    add_bullet(tf3, "  - Feature Vector:", "225 numerical floats per frame (Pose 75, Left Hand 63, Right Hand 63, Lips 24).", level=1, pt_size=14, space_after=2)
+    add_bullet(tf3, "  - Feature Vector:", "225 numerical floats per frame (Pose 99, Left Hand 63, Right Hand 63).", level=1, pt_size=14, space_after=2)
     add_bullet(tf3, "  - Temporal Window:", "Sequences resampled to fixed window T = 60 frames; tensor shape (N, 60, 225).", level=1, pt_size=14, space_after=4)
 
     # =========================================================================
@@ -247,17 +247,16 @@ def create_phase1_deck():
     # =========================================================================
     s9, tf9 = add_slide_with_title("Feature Selection")
     add_bullet(tf9, "• Selected Features (225 Coordinates per Frame):", "", level=0, pt_size=15, space_after=3)
-    add_bullet(tf9, "  - Upper Body Pose Skeleton:", "25 landmarks × 3 (x, y, z) = 75 dimensions (nose, eyes, shoulders, elbows, wrists).", level=1, pt_size=14, space_after=2)
+    add_bullet(tf9, "  - Body Pose Skeleton:", "33 landmarks × 3 (x, y, z) = 99 dimensions (nose anchor, eyes, shoulders, elbows, wrists).", level=1, pt_size=14, space_after=2)
     add_bullet(tf9, "  - Left Hand Articulation:", "21 joints × 3 (x, y, z) = 63 dimensions (wrist, thumb, index, middle, ring, pinky).", level=1, pt_size=14, space_after=2)
-    add_bullet(tf9, "  - Right Hand Articulation:", "21 joints × 3 (x, y, z) = 63 dimensions.", level=1, pt_size=14, space_after=2)
-    add_bullet(tf9, "  - Lip Non-Manual Contours:", "8 mouth landmarks × 3 (x, y, z) = 24 dimensions.", level=1, pt_size=14, space_after=6)
+    add_bullet(tf9, "  - Right Hand Articulation:", "21 joints × 3 (x, y, z) = 63 dimensions (total 75 keypoints × 3 = 225 floats/frame).", level=1, pt_size=14, space_after=6)
 
     add_bullet(tf9, "• Technical Justification:", "", level=0, pt_size=15, space_after=3)
     add_bullet(tf9, "  - 99.8% Dimensionality Reduction:", "Compresses a 1080p RGB frame (~6.2 MB) into a 225-float vector (~900 bytes), enabling real-time CPU inference.", level=1, pt_size=14, space_after=2)
     add_bullet(tf9, "  - Invariant to Appearance:", "Completely eliminates background clutter, clothing patterns, lighting changes, and skin tone bias.", level=1, pt_size=14, space_after=6)
 
     add_bullet(tf9, "• Domain Knowledge Applied:",
-               "Lower-body landmarks (hips, knees, ankles, feet) carry zero linguistic information in ASL and were strictly removed. Non-manual lip markers were explicitly added to disambiguate minimal pairs sharing identical hand motions.",
+               "Detailed 468-point facial mesh contours were omitted in favor of the nose anchor (landmark 0) and shoulder-width normalization, keeping the feature space compact while retaining relative facial/torso reference positions.",
                level=0, pt_size=14, space_after=4)
 
     # =========================================================================

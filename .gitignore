@@ -37,6 +37,8 @@ extract_features.py
 ~$*
 .DS_Store
 Thumbs.db
+desktop.ini
+Screenshots/
 .vscode/
 .idea/
 scratch/
