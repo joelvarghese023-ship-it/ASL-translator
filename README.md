@@ -11,7 +11,9 @@
 **OmniSign 3D** is a full-stack, bidirectional American Sign Language (ASL) translation and 3D motion synthesis studio built to bridge real-time communication between deaf and hearing communities. It combines **Sign-to-Text/Speech** gesture recognition via a lightweight neural ensemble with **Text-to-Sign** 3D kinematic animation on an expressive Three.js cartoon avatar (**"Leo"**) covering all **2,000 WLASL signs**.
 
 <p align="center">
-  <img src="paper_assets/fig1_system_workflow.png" alt="OmniSign 3D End-to-End System Architecture" width="100%" />
+  <img src="paper_assets/app_preview.png" alt="OmniSign 3D Studio Web Interface" width="48%" />
+  &nbsp;
+  <img src="paper_assets/fig1_system_workflow.png" alt="OmniSign 3D End-to-End System Architecture" width="49%" />
 </p>
 
 ---
@@ -174,7 +176,7 @@ ASL-translator/
 ├── extract_features_parallel.py              # Multiprocess MediaPipe 225-dim feature extractor
 ├── split_directories.py                      # WLASL train/val/test video partition script
 │
-├── paper_assets/                             # High-resolution 300 DPI architecture & benchmark plots
+├── paper_assets/                             # Studio UI preview, architecture & benchmark plots
 ├── generate_paper_assets.py                  # Matplotlib figure generator
 ├── build_research_paper_docx.py              # Research paper (.docx) compiler
 ├── build_compact_source_code_pdf.py          # Two-column syntax-highlighted PDF generator
